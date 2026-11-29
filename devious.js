@@ -776,7 +776,7 @@
       ending: 'The last fame goal lights up across the Reaches. Where there was only grey dust, young stars now burn, and passing ships are already changing course to see them. Seems the Young Sky Master isn\'t so young anymore. At the Star Council, nobody is laughing anymore. That night a single message arrives from your father: "I knew you would, Sky Master."' }
     ,{ id: 'galaxy', n: 'Chapter 5 · A Galaxy of His Own',
       story: 'Fresh from building his first star system, the Sky Master sets his sights past the moons and out into the deep: a galaxy of his own, teeming with everything the universe has to offer.<br><br>Out here, in the randomness of space, the Sky Master\'s abilities will truly be tested.',
-      rules: 'Prestige 10 rules. You start with a Black Hole. A Solar System can\'t hold two of the same planet. Reach every fame goal to win.',
+      rules: 'Prestige 10 rules. You start with a Black Hole. A Solar System can\'t hold two of the same planet. Form a Galaxy and reach every fame goal to win.',
       ending: 'Every kind of world the universe could offer now turns in one great spiral, and each has its place. Travellers have started calling it the Sky Master\'s Galaxy. He just calls it home. For now.' }
   ];
   // archdevious's chapters, saved for later (not shown for now). Their progress is kept under ids 1 and 2.
@@ -867,6 +867,7 @@
     if (G && G.over && G.campNew && !G.camp) h = h.replace('<button class="sm" onclick="newGame()">New run</button>', '<div class="box" style="border:1px solid var(--gd);margin:12px 0"><h3 style="margin:0">📜 Campaign unlocked!</h3><small>' + CAMP_MSG + '</small></div><button class="sm" onclick="showCamp()">📜 Campaign</button><button class="sm" onclick="newGame()">New run</button>');
     if (!G || !G.camp) return h;
     var tag = '<span class="dv-tag" style="background:#ffd36a;box-shadow:0 0 12px #ffd36a">📜 CHAPTER ' + G.camp + (chId(G.camp) == 'rescue' ? ' · 🧑‍🚀 ' + (G.saved || 0) + '/10' : '') + '</span>';
+    if (G.over && G.galFail) h = h.replace('💀 FAME FELL SHORT', '🌌 NO GALAXY').replace(/You had [^<]*needed [^<]*⭐\./, 'You reached every fame goal, but never formed your Galaxy.');
     if (G.over && G.rescFail) h = h.replace('💀 FAME FELL SHORT', '🧑‍🚀 ASTRONAUTS LOST').replace(/You had [^<]*needed [^<]*⭐\./, 'You reached every fame goal, but only saved ' + (G.saved || 0) + ' of 10 Astronauts.');
     h = h.replace('GALAXY FAME', 'GALAXY FAME ' + tag);
     if (G.over) { var won = G.over == 'win';
@@ -876,6 +877,7 @@
   // a chapter win marks the chapter beaten and never moves your Prestige
   if (typeof window.finish == 'function') { var cf0 = window.finish; window.finish = function (r) {
     if (typeof G != 'undefined' && G && G.camp && chId(G.camp) == 'rescue' && r == 'win' && (G.saved || 0) < 10) { G.rescFail = 1; r = 'lose'; }
+    if (typeof G != 'undefined' && G && G.camp && chId(G.camp) == 'galaxy' && r == 'win' && !G.bag.some(function (p) { return p.k == 'gal'; })) { G.galFail = 1; r = 'lose'; }
     if (!(G && G.camp)) { var o0 = cf0.apply(this, arguments); try { if (r == 'win' && PLV() >= 10 && !CM().open) { CM().open = 1; CM().fresh = 1; G.campNew = 1; save(); } } catch (e) {} return o0; }
     var sp = M.prestige, spl = M.plvl, out = cf0.apply(this, arguments);
     M.prestige = sp; M.plvl = spl; G.prestigeUp = false; if (r == 'win') CM().won[chId(G.camp)] = 1; save(); return out; }; }
