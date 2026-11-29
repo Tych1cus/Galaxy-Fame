@@ -860,7 +860,7 @@
       var c = CHAP[i - 1], own = chOwned(i), won = chWon(i);
       if (CAMPX[i] === undefined) CAMPX[i] = !won;   // beaten chapters start folded, the current one open
       var open = CAMPX[i], txtBox = function (t, label) { return (label ? '<b style="color:var(--gd)">' + label + '</b>' : '') + '<div style="border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:6px 0 10px;background:#0008;font-style:italic;line-height:1.55">' + t + '</div>'; };
-      h += '<div class="box" style="max-width:560px;margin:14px auto;text-align:left"><h3 onclick="campTog(' + i + ')" style="cursor:pointer;display:flex;align-items:center;gap:8px;margin:0' + (open ? ' 0 8px' : '') + '"><span style="display:inline-block;width:1em;color:var(--gd)">' + (open ? '▾' : '▸') + '</span><span style="flex:1">' + c.n + (won ? ' <span style="color:var(--gd)">✓ beaten</span>' : '') + '</span></h3>' +
+      h += '<div class="box" style="max-width:560px;margin:14px auto;text-align:left"><h3 onclick="campTog(' + i + ')" style="cursor:pointer;display:flex;align-items:center;gap:8px;margin:0' + (open ? ' 0 8px' : '') + '"><span style="display:inline-block;width:1em;color:var(--gd)">' + (open ? '▾' : '▸') + '</span><span style="flex:1">' + c.n + (won ? ' <span style="color:var(--gd)">✓ beaten</span>' : '') + '</span>' + (CM().best && CM().best[chId(i)] ? '<span title="Your best score" style="margin-left:auto;text-align:right;min-width:7.5em;font-variant-numeric:tabular-nums;color:var(--tx);letter-spacing:.02em">' + CM().best[chId(i)].toLocaleString() + ' ⭐</span>' : '') + '</h3>' +
         (!open ? '' : own ? txtBox(c.story, won ? 'Story' : '') +
           '<div style="margin:10px 0"><b style="color:var(--gd)">Challenge</b><br><span style="font-size:14px">' + c.rules + '</span></div>' +
           (won && c.ending ? txtBox(c.ending, 'Ending') : '') +
@@ -891,7 +891,7 @@
     if (typeof G != 'undefined' && G && G.camp && chId(G.camp) == 'galaxy' && r == 'win' && !G.bag.some(function (p) { return p.k == 'gal'; })) { G.galFail = 1; r = 'lose'; }
     if (!(G && G.camp)) { var o0 = cf0.apply(this, arguments); try { if (r == 'win' && PLV() >= 10 && !CM().open) { CM().open = 1; CM().fresh = 1; G.campNew = 1; save(); } } catch (e) {} return o0; }
     var sp = M.prestige, spl = M.plvl, out = cf0.apply(this, arguments);
-    M.prestige = sp; M.plvl = spl; G.prestigeUp = false; if (r == 'win') CM().won[chId(G.camp)] = 1; save(); return out; }; }
+    M.prestige = sp; M.plvl = spl; G.prestigeUp = false; if (r == 'win') { var _id = chId(G.camp), _sc = Math.round(G.tot || 0); CM().won[_id] = 1; CM().best = CM().best || {}; if (!CM().best[_id] || _sc > CM().best[_id]) CM().best[_id] = _sc; } save(); return out; }; }
   // keep the chapter with a saved run
   if (typeof window.saveRun == 'function') { var cs0 = window.saveRun; window.saveRun = function () { var o = cs0.apply(this, arguments);
     try { if (G && G.camp && !G.over) { var r = JSON.parse(localStorage.getItem('gf_run') || 'null'); if (r) { r.camp = G.camp; localStorage.setItem('gf_run', JSON.stringify(r)); } } } catch (e) {} return o; }; }
