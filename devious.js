@@ -787,6 +787,8 @@
       ending: 'The last pirate ship limps out of the Reaches with an empty hold. Patrol beacons now ring the sector, and the miners who stayed behind work under your flag. The Star Council sends an inspector, who leaves a single line in the records: "Sector secure."' }
   ];
   var CAMP_COST = 200;
+  var CAMPX = {};   // which chapters are unfolded on the Campaign screen
+  window.campTog = function (i) { CAMPX[i] = !CAMPX[i]; draw(); };
   // Chapter 2's pirate: a Destroyer that never scores and pays you nothing (kept out of picks, shops and odds)
   try { Object.defineProperty(IT, 'rog', { value: { n: 'Rogue Destroyer', e: '🏴‍☠️', r: 2, d: 'A pirate ship. Each spin he lands, his fame is taken from yours: 3, +1 for every Asteroid he has shot. Shoots nearby Asteroids. Can\'t be removed.' }, enumerable: false, configurable: true }); } catch (e) {}
   // he blocks his square but counts as nothing for any other piece (no touching bonus, no kind, nothing to eat)
@@ -850,10 +852,13 @@
     for (var i = 1; i <= CHAP.length; i++) {
       if (!DEVM && i > 1 && !chWon(i - 1)) break;
       var c = CHAP[i - 1], own = chOwned(i), won = chWon(i);
-      h += '<div class="box" style="max-width:560px;margin:14px auto;text-align:left"><h3>' + c.n + (won ? ' <span style="color:var(--gd)">✓ beaten</span>' : '') + '</h3>' +
-        (own ? '<div style="border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:8px 0;background:#0008;font-style:italic;line-height:1.55">' + c.story + '</div>' +
+      if (CAMPX[i] === undefined) CAMPX[i] = !won;   // beaten chapters start folded, the current one open
+      var open = CAMPX[i], txtBox = function (t, label) { return (label ? '<b style="color:var(--gd)">' + label + '</b>' : '') + '<div style="border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:6px 0 10px;background:#0008;font-style:italic;line-height:1.55">' + t + '</div>'; };
+      h += '<div class="box" style="max-width:560px;margin:14px auto;text-align:left"><h3 onclick="campTog(' + i + ')" style="cursor:pointer;display:flex;align-items:center;gap:8px;margin:0' + (open ? ' 0 8px' : '') + '"><span style="display:inline-block;width:1em;color:var(--gd)">' + (open ? '▾' : '▸') + '</span><span style="flex:1">' + c.n + (won ? ' <span style="color:var(--gd)">✓ beaten</span>' : '') + '</span></h3>' +
+        (!open ? '' : own ? txtBox(c.story, won ? 'Story' : '') +
           '<div style="margin:10px 0"><b style="color:var(--gd)">Challenge</b><br><span style="font-size:14px">' + c.rules + '</span></div>' +
-          '<button class="spin" style="max-width:320px;width:100%" onclick="campPlay(' + i + ')">START</button>'
+          (won && c.ending ? txtBox(c.ending, 'Ending') : '') +
+          '<button class="spin" style="max-width:320px;width:100%" onclick="campPlay(' + i + ')">' + (won ? 'PLAY AGAIN' : 'START') + '</button>'
              : '<button class="spin" style="max-width:320px;width:100%" ' + (M.shards < CAMP_COST ? 'disabled' : '') + ' onclick="campBuy(' + i + ')">UNLOCK · ' + CAMP_COST + ' ✨</button>') + '</div>';
     }
     if (chWon(CHAP.length) || DEVM) h += '<p style="color:var(--mu);text-align:center">More chapters coming soon.</p>';
