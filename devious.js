@@ -767,7 +767,7 @@
       rules: 'Prestige 10 rules. You start with 2 Quarries. An Asteroid appears every other spin. No ships can be found. Every fame goal is twice as hard, and goals 8 to 10 are another 25% harder. Reach every fame goal to win.',
       ending: 'Where rocks once fell, mining rigs now hum. The Belt that nearly buried the forest now feeds it, and traders come from three systems away to buy what Young Sky Master digs up. Greater things are coming.' }
     ,{ id: 'rescue', n: 'Chapter 3 · Lost in Space',
-      story: 'You survived the asteroids, but not without damage back home. Families lost the fields they worked, and your new enterprise needs workers. Young people are heading for the stars in search of adventure and fame.<br><br>Not everyone is as gifted as Young Sky Master. New astronauts are getting lost out there, and only your ship can bring them home.',
+      story: 'You survived the asteroids, but not without damage back home. Families lost the fields they worked, and your new enterprise needs workers. Young people are heading for the stars in search of adventure and fame.<br><br>Not everyone is as gifted as the Young Sky Master. New astronauts are getting lost out there, and only your ship can bring them home.',
       rules: 'Prestige 10 rules. You start with a Destroyer. An Astronaut drifts into your bag on the first spin of every fame goal. Your Destroyers rescue Astronauts in range, taking them out of your bag. Every fame goal is 30% harder. Save 10 Astronauts and reach every fame goal to win. No Forests.',
       ending: 'Ten young astronauts are home safe, and every one of them has a story to tell. The fields are being replanted, the mines are hiring, and it seems half the sector knows Young Sky Master. Something bigger is calling.' }
     ,{ id: 1, n: 'Chapter 4 · The Dust Reaches',
@@ -781,7 +781,7 @@
     ,{ id: 'flares', n: 'Chapter 6 · Houston, We Have a Problem',
       story: 'Houston, we have a problem! One of the newer solar systems Sky Master built is on the fritz. Its young sun is throwing off solar flares, and they are burning up planets.<br><br>Building and destroying: the oldest story in the galaxy. If only there were a way to put out the heat radiating across the system.',
       rules: 'Prestige 10 rules. You start with Permafrost Choir, 4 Ice Planets in the corners, and Ice Planets found more often. A new Solar Flare appears on the first spin of every fame goal and stays all game. Solar Flares only land on outside squares, corners included, and burn up any planet or item there. Solar Systems, Galaxies, Black Holes, ships and big stars are safe. An Ice Planet puts out a Solar Flare, but is lost doing it. Reach every fame goal to win.',
-      ending: 'One by one, the flares sputter out under a blanket of ice. The young sun settles into a steady glow, and the planets that survived it are greener than ever. Building and destroying, the oldest story in the galaxy, and this time Sky Master wrote the ending.' }
+      ending: 'One by one, the flares sputter out under a blanket of ice. The young sun settles into a steady glow, and the planets that survived it are greener than ever. Building and destroying, the oldest story in the galaxy, and this time the Sky Master wrote the ending.' }
   ];
   // archdevious's chapters, saved for later (not shown for now). Their progress is kept under ids 1 and 2.
   var CHAP_LATER = [
