@@ -75,7 +75,7 @@ function nameOk(s){var t=s.toLowerCase().replace(/[^a-z]/g,'');return LB_BAD.eve
 
 function paint(rows){
   var b=document.getElementById('rows');
-  if(!rows||!rows.length){b.innerHTML='<tr><td colspan="4" class="msg">'+(TAB=='today'?'Nobody has finished a run today yet. Be first.':'No runs yet. Be first.')+'</td></tr>';return}
+  if(!rows||!rows.length){b.innerHTML='<tr><td colspan="4" class="msg">'+(KIND?'No '+KN[KIND].replace(/^\S+ /,'')+' runs '+(TAB=='today'?'today':'yet')+'. A run counts here when most of its Solar Systems are '+KN[KIND].replace(/^\S+ /,'')+'.':TAB=='today'?'Nobody has finished a run today yet. Be first.':'No runs yet. Be first.')+'</td></tr>';return}
   b.innerHTML=rows.map(function(r,i){
     var g=r.goals>=10?'🏆 won':(r.goals||0)+' goal'+(r.goals==1?'':'s');
     return '<tr class="'+(ME&&r.name.toLowerCase()===ME.toLowerCase()?'me':'')+'"><td class="pos">'+(i+1)+'</td>'+
@@ -118,7 +118,7 @@ async function load(){
 }
 function ptabs(){var h='';[0,PMAX].forEach(function(i){h+='<button class="'+(i==PL?'':'ghost')+'" onclick="ptab('+i+')">'+(i?'P10':'Normal')+'</button>'});document.getElementById('ptabs').innerHTML=h+'<div id="ktabs" style="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>'}
 // Developer Mode: one board per Solar System kind (the kind a run built most of); only kinds with scores get a tab
-function ktabs(has){var e=document.getElementById('ktabs');if(!e)return;var ks=Object.keys(KN).filter(function(k){return has[k]||k==KIND});if(!ks.length){e.innerHTML='';return}
+function ktabs(has){var e=document.getElementById('ktabs');if(!e)return;var ks=Object.keys(KN);   // every kind always shows, so the boards are there before anyone has scored on them
   e.innerHTML='<button class="'+(KIND?'ghost':'')+'" onclick="ktab(\'\')">All kinds</button>'+ks.map(function(k){return '<button class="'+(k==KIND?'':'ghost')+'" onclick="ktab(\''+k+'\')">'+KN[k]+'</button>'}).join('')}
 function ktab(k){KIND=k;load()}
 function ptab(i){PL=i;load()}
