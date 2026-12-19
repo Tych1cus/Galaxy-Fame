@@ -59,13 +59,13 @@ td.win{color:var(--gd)}
 </div>
 
 <div class="foot">
-  <a href="index.html">← Back to the game</a> · Ranked by total fame earned in a run (your final score). Each prestige level has its own board: a run counts on its own level and every level below it. Each player's best run counts.
+  <a href="index.html">← Back to the game</a> · Ranked by total fame earned in a run (your final score). Normal counts runs at every Prestige level; P10 counts only runs played at Prestige X. Each player's best run counts.
 </div>
 </main>
 <script>
 var LB_URL='https://bbawfdqrxqfeqadcfdqj.supabase.co',LB_KEY='sb_publishable_owcLW7JcSGVvUIcfvNYRuQ_G0arZB9Z';
 var LB_BAD=['fuck','shit','bitch','cunt','nigg','fagg','slut','whore','rape','nazi','hitler','dick','cock','pussy','asshole','retard'];
-var ME='',TAB='today',PL=0,PMAX=10,DVM=/[?&]mode=devious/.test(location.search),TBL=DVM?'gf_dv_scores':'gf_scores';
+var ME='',TAB='today',PL=0,PMAX=10,KIND='',KN={g:'🌍 Verdant',r:'🌲 Forest',b:'💥 Supernova',p:'🌌 Nebula',c:'🍼 Cradle',h:'🎵 Chorus',q:'⛏️ Quarry',v:'🌋 Volcanic',i:'❄️ Ice Planet'},DVM=/[?&]mode=devious/.test(location.search),TBL=DVM?'gf_dv_scores':'gf_scores';
 if(DVM){document.title='Galaxy Fame — Developer Mode leaderboard';document.querySelector('h1').textContent='🛠️ Developer Mode leaderboard';var bk=document.querySelector('.foot a');bk.href='devious.html';bk.textContent='← Back to Developer Mode'}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -78,7 +78,7 @@ function paint(rows){
   b.innerHTML=rows.map(function(r,i){
     var g=r.goals>=10?'🏆 won':(r.goals||0)+' goal'+(r.goals==1?'':'s');
     return '<tr class="'+(ME&&r.name.toLowerCase()===ME.toLowerCase()?'me':'')+'"><td class="pos">'+(i+1)+'</td>'+
-      '<td>'+esc(r.name)+'<div class="title">'+esc(String(r.title||'').replace(/ · played P\d+/,''))+(r.p?' · played P'+r.p:'')+(TAB=='all'?' · '+esc(r.day):'')+'</div></td>'+
+      '<td>'+esc(r.name)+'<div class="title">'+esc(String(r.title||'').replace(/ · played P\d+/,'').replace(/ \[k:\w+\]/,''))+(r.p?' · played P'+r.p:'')+(TAB=='all'?' · '+esc(r.day):'')+'</div></td>'+
       '<td class="fame">'+Number(r.fame).toLocaleString()+' ⭐</td>'+
       '<td class="title'+(r.goals>=10?' win':'')+'" style="text-align:right">'+g+'</td></tr>'
   }).join('');
@@ -99,7 +99,7 @@ async function loadLJ(){
 async function load(){
   if(TAB=='lj')return loadLJ();
   var pn=PL?'Prestige '+PL:'Normal';
-  document.getElementById('sub').textContent=(TAB=='today'?'Best runs today ('+today()+')':'Best runs of all time')+' · '+pn+(PL<PMAX?' (runs at '+pn.replace('Prestige ','P')+' or higher)':'');
+  document.getElementById('sub').textContent=(TAB=='today'?'Best runs today ('+today()+')':'Best runs of all time')+' · '+(PL?'Prestige X':'Normal (every Prestige level)')+(KIND?' · '+KN[KIND].replace(/^\S+ /,'')+' Solar Systems':'');
   ptabs();
   try{
     var q=LB_URL+'/rest/v1/'+TBL+'?select=name,day,goals,fame,win,title,p&order=fame.desc&limit=500'+(TAB=='today'?'&day=eq.'+today():'')+'&p=gte.'+PL;
@@ -108,13 +108,18 @@ async function load(){
       r=await fetch(q.replace('title,p&','title&').replace('&p=gte.'+PL,''),{cache:'no-store',headers:{apikey:LB_KEY,Authorization:'Bearer '+LB_KEY}});}
     if(!r.ok)throw new Error('HTTP '+r.status);
     var rows=await r.json(),seen={},out=[];
+    if(DVM){var has={};rows.forEach(function(x){var m=/\[k:(\w+)\]/.exec(x.title||'');if(m)has[m[1]]=1});ktabs(has);if(KIND)rows=rows.filter(function(x){return (x.title||'').indexOf('[k:'+KIND+']')>=0})}
     rows.forEach(function(x){var k=x.name.toLowerCase();if(x.name=='Anon'||!seen[k]){seen[k]=1;out.push(x)}});   // one row per player
     paint(out.slice(0,100));
   }catch(e){
     document.getElementById('rows').innerHTML='<tr><td colspan="4" class="msg err">Could not reach the board. '+esc(e.message)+'</td></tr>';
   }
 }
-function ptabs(){var h='';for(var i=0;i<=PMAX;i++)h+='<button class="'+(i==PL?'':'ghost')+'" onclick="ptab('+i+')">'+(i?'P'+i:'Normal')+'</button>';document.getElementById('ptabs').innerHTML=h}
+function ptabs(){var h='';[0,PMAX].forEach(function(i){h+='<button class="'+(i==PL?'':'ghost')+'" onclick="ptab('+i+')">'+(i?'P10':'Normal')+'</button>'});document.getElementById('ptabs').innerHTML=h+'<div id="ktabs" style="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>'}
+// Developer Mode: one board per Solar System kind (the kind a run built most of); only kinds with scores get a tab
+function ktabs(has){var e=document.getElementById('ktabs');if(!e)return;var ks=Object.keys(KN).filter(function(k){return has[k]||k==KIND});if(!ks.length){e.innerHTML='';return}
+  e.innerHTML='<button class="'+(KIND?'ghost':'')+'" onclick="ktab(\'\')">All kinds</button>'+ks.map(function(k){return '<button class="'+(k==KIND?'':'ghost')+'" onclick="ktab(\''+k+'\')">'+KN[k]+'</button>'}).join('')}
+function ktab(k){KIND=k;load()}
 function ptab(i){PL=i;load()}
 function tab(t){TAB=t;document.getElementById('tToday').className=t=='today'?'':'ghost';document.getElementById('tAll').className=t=='all'?'':'ghost';document.getElementById('tLJ').className=t=='lj'?'':'ghost';load()}
 
@@ -128,7 +133,7 @@ function saveName(){
 
 (function(){
   try{ME=cleanName(localStorage.getItem('gf_name')||'')}catch(e){}
-  try{var m=JSON.parse(localStorage.getItem('startithe_meta')||'null');if(m)PL=Math.max(0,Math.min(PMAX,Math.min(m.prestige||0,m.plvl||0)))}catch(e){}  // open on the prestige you're playing
+  try{var m=JSON.parse(localStorage.getItem('startithe_meta')||'null');if(m)PL=Math.min(m.prestige||0,m.plvl||0)>=PMAX?PMAX:0}catch(e){}  // open on P10 if that's what you're playing
   document.getElementById('nm').value=ME;
   document.getElementById('nm').addEventListener('change',saveName);
   load();

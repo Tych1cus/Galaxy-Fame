@@ -67,12 +67,18 @@
     try { draw(); } catch (e) {}
   };
 
+  // the Solar System kind a run built most of (Systems inside Galaxies count too); ties go to the kind with more aura
+  function sysKind(g) { var n = {}; (g.bag || []).forEach(function (c) { if (!c) return; if (c.k == 'sys' && c.dom) n[c.dom] = (n[c.dom] || 0) + 1;
+      if (c.k == 'gal') (c.subs || []).forEach(function (x) { if (x.dom) n[x.dom] = (n[x.dom] || 0) + 1; }); });
+    var au = {}; try { au = auras() || {}; } catch (e) {}
+    var best = '', bn = 0; Object.keys(n).forEach(function (k) { if (n[k] > bn || (n[k] == bn && (au[k] || 0) > (au[best] || 0))) { best = k; bn = n[k]; } }); return best; }
   // ---- sending a finished run (once per run) ----
   function submit(r) {
     var g = G_(); if (!g || g._lbSent) return; g._lbSent = 1; if (g.camp) return;   // campaign chapters stay off the board, best score and stats
     try { recordRun(r); } catch (e) {}
     var goals = g.t || 0, fame = Math.round(g.tot || 0), pl = runP(g), title = '';
     try { title = titleFor(M.total, M.prestige).n + (pl ? ' · played P' + pl : ''); } catch (e) {}
+    try { var kd = sysKind(g); if (kd) title += ' [k:' + kd + ']'; } catch (e) {}   // for the per-kind boards (Developer Mode)
     g.newBest = false;
     var prev = bestAt(pl), run = { goals: goals, fame: fame, p: pl, day: day() };
     if (fame > 0 && (!S.by[pl] || fame > S.by[pl].fame)) { S.by[pl] = run; keep(); }

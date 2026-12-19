@@ -85,3 +85,7 @@ Everything below is in the standard game. Developer Mode is the same game (same 
 
 ## Robot
 - When the game's author uploads a version that rewrites the exact spot one of our edits changes, the robot now drops that edit for good (his version is kept) and lists it in tools/DROPPED.md instead of flagging NEEDS A LOOK. Edits found more than once are still flagged.
+
+## v220
+- **Leaderboard:** only two Prestige tabs: Normal (runs at every Prestige level) and P10 (Prestige X runs only).
+- **Developer Mode leaderboard:** extra tabs per Solar System kind (Forest, Cradle, ...). A run counts under the kind it built the most Systems of (Systems inside Galaxies count; ties go to the kind with more aura). Only kinds with scores get a tab. Runs are tagged from this version on.
