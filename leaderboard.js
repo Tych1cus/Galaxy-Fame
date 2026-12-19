@@ -129,7 +129,7 @@
     var rel = (g.rel || []).map(function (id) { try { var x = RELICS.filter(function (q) { return q.id == id; })[0]; return x ? x.n : id; } catch (e) { return id; } });
     var pl = runP(g);
     var s = stats();
-    s.runs.push({ at: Date.now(), score: Math.round(g.tot || 0), goals: g.t || 0, end: r || g.over || 'lose', p: pl,
+    s.runs.push({ at: Date.now(), score: Math.round(g.tot || 0), goals: g.t || 0, end: r || g.over || 'lose', p: pl, kind: (function () { try { return sysKind(g); } catch (e) { return ''; } })(),
       sys: CUR.sys, gal: CUR.gal, spins: CUR.spins, bestSpin: CUR.bestSpin, relics: rel, picks: CUR.picks });
     if (s.runs.length > MAXRUNS) s.runs = s.runs.slice(-MAXRUNS);
     try { localStorage.setItem(SK, JSON.stringify(s)); } catch (e) {}

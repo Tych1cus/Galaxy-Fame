@@ -71,6 +71,14 @@ function render(){
   h+='<div class="two"><div class="card"><h3>Worlds you pick most</h3>'+(pl.length?bars(pl,pm):'<div class="empty">None yet</div>')+'</div>'+
     '<div class="card"><h3>Relics · avg score when owned</h3>'+(rr.length?'<table><tr><th>Relic</th><th>Bought</th><th style="text-align:right">Avg score</th></tr>'+
     rr.slice(0,12).map(function(x){return'<tr><td>'+esc(x.k)+'</td><td>'+x.n+'</td><td class="n">'+f(x.avg)+'</td></tr>'}).join('')+'</table>':'<div class="empty">No relics bought yet</div>')+'</div></div>';
+  // Solar System focus: how runs go by the kind most of their Solar Systems were
+  var KN={g:'🌍 Verdant',r:'🌲 Forest',b:'💥 Supernova',p:'🌌 Nebula',c:'🍼 Cradle',h:'🎵 Chorus',q:'⛏️ Quarry',v:'🌋 Volcanic',i:'❄️ Ice Planet'},fk={};
+  played.forEach(function(r){if(!r.kind||!KN[r.kind])return;var x=fk[r.kind]=fk[r.kind]||{n:0,w:0,sum:0,best:0};x.n++;x.sum+=r.score;x.best=Math.max(x.best,r.score);if(r.end=='win')x.w++});
+  var fl=Object.keys(fk).map(function(k){var x=fk[k];return{k:k,n:x.n,w:x.w,avg:x.sum/x.n,best:x.best}}).sort(function(a,b){return b.avg-a.avg});
+  h+='<div class="card"><h3>Solar System focus</h3><p class="m" style="margin:0 0 8px;font-size:12px">Runs grouped by the kind most of their Solar Systems were. Counts runs from v227 on.</p>'+
+    (fl.length?'<table><tr><th>Kind</th><th>Runs</th><th>Wins</th><th style="text-align:right">Avg score</th><th style="text-align:right">Best</th></tr>'+
+    fl.map(function(x){return'<tr><td>'+KN[x.k]+'</td><td>'+x.n+'</td><td>'+x.w+' ('+Math.round(x.w/x.n*100)+'%)</td><td class="n">'+f(x.avg)+'</td><td class="n">'+f(x.best)+'</td></tr>'}).join('')+'</table>'
+    :'<div class="empty">No runs with a Solar System yet</div>')+'</div>';
   // recent runs
   h+='<div class="card"><h3>Recent runs</h3><table><tr><th>When</th><th style="text-align:right">Score</th><th>Goals</th><th>Systems</th><th>Relics</th></tr>'+
     R.slice(-15).reverse().map(function(r){return'<tr><td class="m">'+when(r.at)+'</td><td class="n">'+f(r.score)+'</td><td>'+(r.end=='win'?'🏆 10':(r.goals||0)+(r.end=='quit'?' (ended)':''))+(r.p?' · P'+r.p:'')+'</td><td>'+(r.sys||0)+(r.gal?' + '+r.gal+' gal':'')+'</td><td class="m">'+esc((r.relics||[]).join(', ')||'—')+'</td></tr>'}).join('')+'</table></div>';
