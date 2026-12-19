@@ -645,8 +645,10 @@
     var inp = d.querySelector('input'); if (q && inp) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
   };
   var bookBtn = '<button class="sm" style="margin:0 6px 0 0" onclick="dvBook()">📖 Compendium</button>';
+  window.dvBookBtn = bookBtn;
 
-  wrapHtml('menuHtml', function (h) { return (DEVM ? h.replace('✦ GALAXY FAME</h1>', '✦ GALAXY FAME</h1><div class="dv-tag dv-big">🛠️ DEVELOPER MODE</div>') : h).replace('<button class="sm" style="margin:0" onclick="sfxToggle()">', (DEVM ? bookBtn : '') + '<button class="sm dv-mbtn" style="margin:0 8px 0 0" onclick="dvMusic()" title="Music: loud, quiet or off">' + mLabel() + '</button><button class="sm" style="margin:0" onclick="sfxToggle()">'); });
+  wrapHtml('menuHtml', function (h) { var bookBtn = h.indexOf('openBook()') >= 0 ? '' : window.dvBookBtn;   // the menu already has the game's own Compendium button
+    return (DEVM ? h.replace('✦ GALAXY FAME</h1>', '✦ GALAXY FAME</h1><div class="dv-tag dv-big">🛠️ DEVELOPER MODE</div>') : h).replace('<button class="sm" style="margin:0" onclick="sfxToggle()">', (DEVM ? bookBtn : '') + '<button class="sm dv-mbtn" style="margin:0 8px 0 0" onclick="dvMusic()" title="Music: loud, quiet or off">' + mLabel() + '</button><button class="sm" style="margin:0" onclick="sfxToggle()">'); });
   if (typeof window.draw == 'function') { var d0 = window.draw; window.draw = function () { var o = d0.apply(this, arguments); try { drawLever(); } catch (e) {} return o; }; }
 
   // ===================================================================== look
