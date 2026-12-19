@@ -89,3 +89,6 @@ Everything below is in the standard game. Developer Mode is the same game (same 
 ## v220
 - **Leaderboard:** only two Prestige tabs: Normal (runs at every Prestige level) and P10 (Prestige X runs only).
 - **Developer Mode leaderboard:** extra tabs per Solar System kind (Forest, Cradle, ...). A run counts under the kind it built the most Systems of (Systems inside Galaxies count; ties go to the kind with more aura). Only kinds with scores get a tab. Runs are tagged from this version on.
+
+## v224
+- **Solar System kind boards are live for everyone**, on the All time tab only (Today has none): All kinds plus one tab per kind.

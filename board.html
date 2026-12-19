@@ -65,9 +65,9 @@ td.win{color:var(--gd)}
 <script>
 var LB_URL='https://bbawfdqrxqfeqadcfdqj.supabase.co',LB_KEY='sb_publishable_owcLW7JcSGVvUIcfvNYRuQ_G0arZB9Z';
 var LB_BAD=['fuck','shit','bitch','cunt','nigg','fagg','slut','whore','rape','nazi','hitler','dick','cock','pussy','asshole','retard'];
-var ME='',TAB='today',PL=0,PMAX=10,KIND='',KN={g:'🌍 Verdant',r:'🌲 Forest',b:'💥 Supernova',p:'🌌 Nebula',c:'🍼 Cradle',h:'🎵 Chorus',q:'⛏️ Quarry',v:'🌋 Volcanic',i:'❄️ Ice Planet'},DVM=/[?&]mode=devious/.test(location.search),KINDS=DVM||/[?&]kinds=1/.test(location.search),TBL=DVM?'gf_dv_scores':'gf_scores';
+var ME='',TAB='today',PL=0,PMAX=10,KIND='',KN={g:'🌍 Verdant',r:'🌲 Forest',b:'💥 Supernova',p:'🌌 Nebula',c:'🍼 Cradle',h:'🎵 Chorus',q:'⛏️ Quarry',v:'🌋 Volcanic',i:'❄️ Ice Planet'},DVM=/[?&]mode=devious/.test(location.search),KINDS=true,TBL=DVM?'gf_dv_scores':'gf_scores';
 if(DVM){document.title='Galaxy Fame — Developer Mode leaderboard';document.querySelector('h1').textContent='🛠️ Developer Mode leaderboard';var bk=document.querySelector('.foot a');bk.href='devious.html';bk.textContent='← Back to Developer Mode'}
-else if(KINDS){var bk2=document.querySelector('.foot a');bk2.href='devious.html';bk2.textContent='← Back to Developer Mode'}
+else if(/[?&]kinds=1/.test(location.search)){var bk2=document.querySelector('.foot a');bk2.href='devious.html';bk2.textContent='← Back to Developer Mode'}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function cleanName(s){return String(s||'').replace(/[^A-Za-z0-9 _.\-]/g,'').replace(/\s+/g,' ').trim().slice(0,16)}
@@ -109,6 +109,7 @@ async function load(){
       r=await fetch(q.replace('title,p&','title&').replace('&p=gte.'+PL,''),{cache:'no-store',headers:{apikey:LB_KEY,Authorization:'Bearer '+LB_KEY}});}
     if(!r.ok)throw new Error('HTTP '+r.status);
     var rows=await r.json(),seen={},out=[];
+    if(TAB!='all')KIND='';
     if(KINDS){var has={};rows.forEach(function(x){var m=/\[k:(\w+)\]/.exec(x.title||'');if(m)has[m[1]]=1});ktabs(has);if(KIND)rows=rows.filter(function(x){return (x.title||'').indexOf('[k:'+KIND+']')>=0})}
     rows.forEach(function(x){var k=x.name.toLowerCase();if(x.name=='Anon'||!seen[k]){seen[k]=1;out.push(x)}});   // one row per player
     paint(out.slice(0,100));
@@ -118,7 +119,7 @@ async function load(){
 }
 function ptabs(){var h='';[0,PMAX].forEach(function(i){h+='<button class="'+(i==PL?'':'ghost')+'" onclick="ptab('+i+')">'+(i?'P10':'Normal')+'</button>'});document.getElementById('ptabs').innerHTML=h+'<div id="ktabs" style="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>'}
 // Developer Mode: one board per Solar System kind (the kind a run built most of); only kinds with scores get a tab
-function ktabs(has){var e=document.getElementById('ktabs');if(!e)return;var ks=Object.keys(KN);   // every kind always shows, so the boards are there before anyone has scored on them
+function ktabs(has){var e=document.getElementById('ktabs');if(!e)return;var ks=Object.keys(KN);if(TAB!='all'){e.innerHTML='';return}   // every kind always shows on All time (not on Today)
   e.innerHTML='<button class="'+(KIND?'ghost':'')+'" onclick="ktab(\'\')">All kinds</button>'+ks.map(function(k){return '<button class="'+(k==KIND?'':'ghost')+'" onclick="ktab(\''+k+'\')">'+KN[k]+'</button>'}).join('')}
 function ktab(k){KIND=k;load()}
 function ptab(i){PL=i;load()}
