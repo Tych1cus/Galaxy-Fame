@@ -173,7 +173,8 @@
         '<p class="gflb-l gflb-s">Board name: <b style="color:#fff">' + name() + '</b> <button class="sm gflb-b" onclick="gfSetName()">change</button></p>';
     h = h.replace('Daily board →', 'Leaderboard →');
     if (DEV) h = h.replace(/href="board\.html"/g, 'href="board.html?mode=devious"');
-    if (h.indexOf('board.html') < 0) extra = '<p class="gflb-l"><a href="board.html' + (DEV ? '?mode=devious' : '') + '" style="color:var(--gd)">Leaderboard →</a></p>' + extra;
+    else if (DVUI) h = h.replace(/href="board\.html"/g, 'href="board.html?kinds=1"');   // Developer Mode: same board, plus the per-kind tabs
+    if (h.indexOf('board.html') < 0) extra = '<p class="gflb-l"><a href="board.html' + (DEV ? '?mode=devious' : DVUI ? '?kinds=1' : '') + '" style="color:var(--gd)">Leaderboard →</a></p>' + extra;
     extra += '<p class="gflb-l gflb-s"><a href="stats.html' + (DEV ? '?mode=devious' : '') + '" style="color:var(--gd)">📊 Your stats →</a></p>';
     extra += DVUI ? '<p class="gflb-l"><a class="gflb-mode std" href="index.html">⬅ Standard Mode</a></p>'
                  : '<a class="gflb-dv" href="devious.html" aria-label="Developer Mode">✦</a>';
