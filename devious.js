@@ -857,7 +857,7 @@
   window.showCamp = function () { if (CM().fresh) { CM().fresh = 0; save(); } SCR = 'camp'; draw(); };
   window.campBurn = function () { if (G && G.camp && chId(G.camp) == 1) { G.bag.push(mk('j'), mk('j')); G._cb = (G._cb || 0) + 2; } };
   // Chapter 7 (Breaking Free): 15 rounds, no fame goals, beat the Council's total
-  var COUNCIL = [50, 92, 215, 407, 759, 1328, 2332, 3511, 5040, 7064, 9900, 13800, 19300, 27000, 37800];
+  var COUNCIL = [117, 215, 502, 949, 1770, 3100, 5440, 8190, 11800, 16500, 23100, 32200, 45000, 63000, 88100];
   var CROUNDS = COUNCIL.length;
   var CLINE = { 1: ['Run along, boy.', 'Beginner\'s luck.'], 4: ['Just like we expected.', 'Hm. Interesting.'], 7: ['Your father would be disappointed.', 'Who taught him that?'], 10: ['Come back to us. There\'s still time.', 'The Council is… concerned.'], 13: ['This is where dreamers fall.', 'This can\'t be happening.'] };
   function councilRun() { return typeof G != 'undefined' && G && G.camp && chId(G.camp) == 'council'; }
