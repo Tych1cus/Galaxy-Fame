@@ -877,7 +877,8 @@
   function cGap() { return cYou() - cSum(G.t); }
   wrapHtml('gameHtml', function (h) { if (!councilRun()) return h;
     var you = cYou(), co = cSum(G.t), d = you - co, rd = Math.min(G.t + 1, CROUNDS);
-    h = h.replace(/<span>Fame toward goal \d+<\/span>/, '<span>Round ' + rd + ' of ' + CROUNDS + ' · vs Council</span>');
+    h = h.replace(/<span>Fame toward goal \d+<\/span>/, '<span>Round ' + rd + ' of ' + CROUNDS + '</span>');
+    h = h.replace(/(<span id="tf">[^<]*<\/span>) \/ -?\d+<\/b><div class="bar"><i id="bf"[^>]*><\/i><\/div>/, '$1</b>');   // just this round's ⭐, no target or bar
     h = h.replace(/Fame goal reached!<small>-?\d+ ⭐ needed · /, 'Round ' + G.t + ' done<small>You ' + cN(you) + ' ⭐ · Council ' + cN(co) + ' ⭐ · ');
     var box = '<div class="box" style="border:1px solid var(--gd)"><h3>🏛️ The Council' + (G.t ? ' · after round ' + Math.min(G.t, CROUNDS) : '') + '</h3>' +
       '<div class="cs"><span>You</span><b>' + cN(you) + ' ⭐</b></div><div class="cs"><span>Council</span><b>' + cN(co) + ' ⭐</b></div>' +
