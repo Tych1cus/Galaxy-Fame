@@ -1,6 +1,6 @@
 # Galaxy Fame: handover
 
-Read this first before changing anything. It explains what the game is, which files do what, who owns them, how changes go live, and what has been built so far. It was last updated on 18 December 2026.
+Read this first before changing anything. It explains what the game is, which files do what, who owns them, how changes go live, and what has been built so far. It was last updated on 19 December 2026.
 
 ---
 
@@ -157,10 +157,11 @@ Starting Fleet 2, Seed Capital 3, Goal Haggling 5, Scout Network 1, Fame Mastery
 | 4 | `1` | The Dust Reaches | archdevious's chapter, story edited. Start: Twin Dust, 2 fewer planets, 2 Cosmic Dusts. Supernovas burning out drop 2 Cosmic Dusts. Goals 9 and 10 are 500 lower. |
 | 5 | `galaxy` | A Galaxy of His Own | Start: a Black Hole. No two of the same planet in a Solar System. Win needs a Galaxy. |
 | 6 | `flares` | Houston, We Have a Problem | Start: Permafrost Choir, 4 Ice Planets pinned in the corners, 2 Ice boosts. A new Solar Flare on spin 1 of every goal and on spin 4 of most (not goals 3 and 5), up to 14, on outside squares including corners. Ships safe. Ice puts flares out. Goals ×2.7, goals 9–10 ×3.6. |
+| 7 | `council` | Breaking Free | 15 rounds, no fame goals: every round moves on (`RT` returns 0 at the goal check, and `RENT` is stretched to 15 entries only while this chapter runs). The Council banks a fixed score each round (`COUNCIL` list, ~129k in total). Win by having more ⭐ than the Council after round 15. A Council box on the side shows You / Council / ahead-behind plus a Council line after rounds 1, 4, 7, 10 and 13. First-guess numbers: tune `COUNCIL` after real play. |
 
 archdevious's "Pirates in the Reaches" chapter is saved, unused, in `CHAP_LATER`, with all its code intact.
 
-**The story so far:** a Young Sky Master on a forest world builds a ship to fight asteroids, turns asteroids into a mining economy, rescues lost astronauts, develops the Dust Reaches ("Young Sky Master isn't so young anymore"), builds his own galaxy, and puts out solar flares with ice. "Sky Master" is written as a name, without "the", except where it reads better with it.
+**The story so far:** a Young Sky Master on a forest world builds a ship to fight asteroids, turns asteroids into a mining economy, rescues lost astronauts, develops the Dust Reaches ("Young Sky Master isn't so young anymore"), builds his own galaxy, and puts out solar flares with ice, and finally outshines the Star Council (Chapter 7). He doesn't need their approval and never gets it: they're left stunned, and he tips his hat and walks out to keep painting the sky. "Sky Master" is written as a name, without "the", except where it reads better with it.
 
 ---
 

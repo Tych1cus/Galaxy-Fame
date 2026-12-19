@@ -782,6 +782,10 @@
       story: 'Houston, we have a problem! One of the newer solar systems Sky Master built is on the fritz. Its young sun is throwing off solar flares, and they are burning up planets. Sometimes emerging to greatness is met with mistakes and challenges.<br><br>Building and destroying: the oldest story in the galaxy. If only there were a way to put out the heat radiating across the system.',
       rules: 'Prestige 10 rules. You start with Permafrost Choir, 4 Ice Planets in the corners, and Ice Planets found more often. A new Solar Flare appears on spin 1 of every fame goal and on spin 4 of most, and stays all game. Solar Flares only land on outside squares, corners included, and burn up any planet or item there. Every fame goal is 170% harder, and goals 9 and 10 are 260% harder. Reach every fame goal to win.',
       ending: 'One by one, the flares sputter out under a blanket of ice. The young sun settles into a steady glow, and the planets that survived it are greener than ever. Building and destroying, the oldest story in the galaxy, and this time the Sky Master wrote the ending.' }
+    ,{ id: 'council', n: 'Chapter 7 · Breaking Free',
+      story: 'The Star Council sends for Sky Master. They list his work: the Dust Reaches, the galaxy, the flares put out. Then they hand him his next orders. Sky Master sets the orders down. He has never needed their permission, and he isn\'t sure why they think he does. The Council doesn\'t like that. "Then prove it. Fifteen rounds. Outshine the Council, if you can."<br><br>No more goals, no more orders. Just Sky Master, doing what he does best.',
+      rules: 'Prestige 10 rules. 15 rounds and no fame goals: you always move on to the next round. The Council scores every round. Have more ⭐ than the Council after round 15 to win.',
+      ending: 'The final count lights up the chamber, and Sky Master\'s number is higher. The Council stares at the board in stunned silence. No one speaks. Sky Master tips his hat, turns, and walks out. There are galaxies to build, and a sky still waiting to be painted with colour.' }
   ];
   // archdevious's chapters, saved for later (not shown for now). Their progress is kept under ids 1 and 2.
   var CHAP_LATER = [
@@ -850,6 +854,38 @@
   if (typeof window.offer == 'function') { var of0 = window.offer; window.offer = function () { var o = of0.apply(this, arguments); try { if (skyRun() && G.t == 4 && G.offer && G.offer.length) G.offer = G.offer.map(function () { return 'des'; }); } catch (e) {} return o; }; }
   window.showCamp = function () { if (CM().fresh) { CM().fresh = 0; save(); } SCR = 'camp'; draw(); };
   window.campBurn = function () { if (G && G.camp && chId(G.camp) == 1) { G.bag.push(mk('j'), mk('j')); G._cb = (G._cb || 0) + 2; } };
+  // Chapter 7 (Breaking Free): 15 rounds, no fame goals, beat the Council's total
+  var COUNCIL = [50, 92, 215, 407, 759, 1328, 2332, 3511, 5040, 7064, 9900, 13800, 19300, 27000, 37800];
+  var CROUNDS = COUNCIL.length;
+  var CLINE = { 1: ['Run along, boy.', 'Beginner\'s luck.'], 4: ['Just like we expected.', 'Hm. Interesting.'], 7: ['Your father would be disappointed.', 'Who taught him that?'], 10: ['Come back to us. There\'s still time.', 'The Council is… concerned.'], 13: ['This is where dreamers fall.', 'This can\'t be happening.'] };
+  function councilRun() { return typeof G != 'undefined' && G && G.camp && chId(G.camp) == 'council'; }
+  function cSum(n) { var t = 0; for (var q = 0; q < Math.min(n, CROUNDS); q++) t += COUNCIL[q]; return t; }
+  // the run is 15 rounds long only while the Council chapter is being played
+  function cSync() { try { var on = councilRun(), L = on ? CROUNDS : 10; if (RENT.length == L) return; RENT.length = 10; if (on) RENT.push(3400, 3900, 4400, 4900, 5400); } catch (e) {} }
+  // the goal check runs right after the 5th spin (G.n == PER): it always passes, so every round moves on
+  if (typeof window.RT == 'function') { var rtC = window.RT; window.RT = function (t) { cSync(); if (councilRun()) return G.n >= PER ? 0 : COUNCIL[Math.min(t, CROUNDS - 1)]; return rtC.apply(this, arguments); }; }
+  // at the end of each round the Council banks its score and may have something to say
+  function cTick() { if (!councilRun() || G.cDone === G.t) return; G.cDone = G.t; var ln = CLINE[G.t]; if (ln) G.cLine = ln[G.tot > cSum(G.t) ? 1 : 0]; }
+  if (typeof window.openShop == 'function') { var osC = window.openShop; window.openShop = function () { cTick(); return osC.apply(this, arguments); }; }
+  // the big burst at the end of a round says ROUND N DONE, not FAME GOAL REACHED
+  if (typeof window.boom == 'function') { var bmC = window.boom; window.boom = function () { var o = bmC.apply(this, arguments); try { if (councilRun()) { var bs = document.querySelectorAll('.boom b'); if (bs.length) bs[bs.length - 1].textContent = 'ROUND ' + G.t + ' DONE'; } } catch (e) {} return o; }; }
+  function cN(x) { return Math.round(x).toLocaleString('en-US'); }
+  function cGap() { var d = Math.round(G.tot + (G.tmp || 0)) - cSum(G.t); return d; }
+  wrapHtml('gameHtml', function (h) { if (!councilRun()) return h;
+    var you = Math.round(G.tot + (G.tmp || 0)), co = cSum(G.t), d = you - co, rd = Math.min(G.t + 1, CROUNDS);
+    h = h.replace(/<span>Fame toward goal \d+<\/span>/, '<span>Round ' + rd + ' of ' + CROUNDS + ' · vs Council</span>');
+    h = h.replace(/Fame goal reached!<small>\d+ ⭐ needed · /, 'Round ' + G.t + ' done<small>You ' + cN(you) + ' ⭐ · Council ' + cN(co) + ' ⭐ · ');
+    var box = '<div class="box" style="border:1px solid var(--gd)"><h3>🏛️ The Council</h3>' +
+      '<div class="cs"><span>You</span><b>' + cN(you) + ' ⭐</b></div><div class="cs"><span>Council</span><b>' + cN(co) + ' ⭐</b></div>' +
+      '<div style="margin-top:6px;font-weight:700;color:' + (d > 0 ? '#5dff8a' : d < 0 ? '#ff6a6a' : 'var(--mu)') + '">' + (d > 0 ? 'Ahead by ' + cN(d) + ' ⭐' : d < 0 ? 'Behind by ' + cN(-d) + ' ⭐' : 'Level') + '</div>' +
+      (G.cLine ? '<div style="margin-top:6px;font-style:italic;color:var(--mu)">"' + G.cLine + '"</div>' : '') + '</div>';
+    h = h.replace('Reach a fame goal to visit the relic shop.', 'Finish a round to visit the relic shop.');
+    h = h.replace('<div class="side"><div class="box"><h3>Cosmos</h3>', '<div class="side">' + box + '<div class="box"><h3>Cosmos</h3>');
+    if (G.over) { var fin = cSum(CROUNDS);
+      h = h.replace(/All \d+ fame goals reached\. The stars know your name\./, 'You beat the Council: ' + cN(G.tot) + ' ⭐ to ' + cN(fin) + ' ⭐. <i>"…"</i>');
+      h = h.replace(/You ended the run at fame goal (\d+)\./, 'You ended the run in round $1.');
+      if (G.councilFail) h = h.replace('💀 FAME FELL SHORT', '🏛️ THE COUNCIL WINS').replace(/You had [^<]*needed [^<]*⭐\./, 'You scored ' + cN(G.tot) + ' ⭐. The Council scored ' + cN(fin) + ' ⭐. <i>"The stars belong to the Council."</i>'); }
+    return h; });
   function campHtml() {
     var h = '<div class="hd"><h1>📜 CAMPAIGN</h1><button class="sm" style="margin:0" onclick="showMenu()">← Back</button></div>' +
       '<p style="color:var(--mu);text-align:center">✨ ' + M.shards + ' Star Shards' + (DEVM ? ' · Developer Mode: every chapter is unlocked for testing' : '') + '</p>';
@@ -877,7 +913,7 @@
   wrapHtml('gameHtml', function (h) {
     if (G && G.over && G.campNew && !G.camp) h = h.replace('<button class="sm" onclick="newGame()">New run</button>', '<div class="box" style="border:1px solid var(--gd);margin:12px 0"><h3 style="margin:0">📜 Campaign unlocked!</h3><small>' + CAMP_MSG + '</small></div><button class="sm" onclick="showCamp()">📜 Campaign</button><button class="sm" onclick="newGame()">New run</button>');
     if (!G || !G.camp) return h;
-    var tag = '<span class="dv-tag" style="background:#ffd36a;box-shadow:0 0 12px #ffd36a">📜 CHAPTER ' + G.camp + (chId(G.camp) == 'rescue' ? ' · 🧑‍🚀 ' + (G.saved || 0) + '/10' : '') + '</span>';
+    var tag = '<span class="dv-tag" style="background:#ffd36a;box-shadow:0 0 12px #ffd36a">📜 CHAPTER ' + G.camp + (chId(G.camp) == 'rescue' ? ' · 🧑‍🚀 ' + (G.saved || 0) + '/10' : '') + (councilRun() ? ' · 🏛️ ' + (cGap() > 0 ? '+' : cGap() < 0 ? '−' : '') + cN(Math.abs(cGap())) : '') + '</span>';
     if (G.over && G.galFail) h = h.replace('💀 FAME FELL SHORT', '🌌 NO GALAXY').replace(/You had [^<]*needed [^<]*⭐\./, 'You reached every fame goal, but never formed your Galaxy.');
     if (G.over && G.rescFail) h = h.replace('💀 FAME FELL SHORT', '🧑‍🚀 ASTRONAUTS LOST').replace(/You had [^<]*needed [^<]*⭐\./, 'You reached every fame goal, but only saved ' + (G.saved || 0) + ' of 10 Astronauts.');
     h = h.replace('GALAXY FAME', 'GALAXY FAME ' + tag);
@@ -888,6 +924,7 @@
   // a chapter win marks the chapter beaten and never moves your Prestige
   if (typeof window.finish == 'function') { var cf0 = window.finish; window.finish = function (r) {
     if (typeof G != 'undefined' && G && G.camp && chId(G.camp) == 'rescue' && r == 'win' && (G.saved || 0) < 10) { G.rescFail = 1; r = 'lose'; }
+    if (councilRun()) { cTick(); if (r == 'win' && !(G.tot > cSum(CROUNDS))) { G.councilFail = 1; r = 'lose'; } }
     if (typeof G != 'undefined' && G && G.camp && chId(G.camp) == 'galaxy' && r == 'win' && !G.bag.some(function (p) { return p.k == 'gal'; })) { G.galFail = 1; r = 'lose'; }
     if (!(G && G.camp)) { var o0 = cf0.apply(this, arguments); try { if (r == 'win' && PLV() >= 10 && !CM().open) { CM().open = 1; CM().fresh = 1; G.campNew = 1; save(); } } catch (e) {} return o0; }
     var sp = M.prestige, spl = M.plvl, out = cf0.apply(this, arguments);
