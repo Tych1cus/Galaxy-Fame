@@ -78,7 +78,7 @@
     try { recordRun(r); } catch (e) {}
     var goals = g.t || 0, fame = Math.round(g.tot || 0), pl = runP(g), title = '';
     try { title = titleFor(M.total, M.prestige).n + (pl ? ' · played P' + pl : ''); } catch (e) {}
-    try { var kd = sysKind(g); if (kd) title += ' [k:' + kd + ']'; } catch (e) {}   // for the per-kind boards (Developer Mode)
+    var kd = ''; try { kd = sysKind(g); } catch (e) {}
     g.newBest = false;
     var prev = bestAt(pl), run = { goals: goals, fame: fame, p: pl, day: day() };
     if (fame > 0 && (!S.by[pl] || fame > S.by[pl].fame)) { S.by[pl] = run; keep(); }
@@ -96,6 +96,8 @@
           headers: { 'apikey': LB_KEY, 'Authorization': 'Bearer ' + LB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); };
       // if the database hasn't got the prestige version yet, send it the old way (prestige is in the title)
       send(body).then(function (res) { if (!res.ok && !DEV) { delete body.p_p; return send(body); } }).catch(function () {});   // Devious scores never fall back to the standard board
+      // Solar System kind boards: the same run sent again as its own entry (p = 101-109, one per kind), so each player's best run per kind is kept
+      var ki = 'grbpchqvi'.indexOf(kd); if (kd && ki >= 0) send({ p_dev: dev(), p_name: name(), p_day: day(), p_goals: goals, p_fame: fame, p_win: r == 'win', p_title: title, p_p: 101 + ki }).catch(function () {});
     } catch (e) {}
   }
   // the game calls postScore(r) when a run ends; take it over, and also hook finish() in case that call ever goes away
