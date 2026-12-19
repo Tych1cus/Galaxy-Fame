@@ -96,8 +96,9 @@
           headers: { 'apikey': LB_KEY, 'Authorization': 'Bearer ' + LB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); };
       // if the database hasn't got the prestige version yet, send it the old way (prestige is in the title)
       send(body).then(function (res) { if (!res.ok && !DEV) { delete body.p_p; return send(body); } }).catch(function () {});   // Devious scores never fall back to the standard board
-      // Solar System kind boards: the same run sent again as its own entry (p = 101-109, one per kind), so each player's best run per kind is kept
-      var ki = 'grbpchqvi'.indexOf(kd); if (kd && ki >= 0) send({ p_dev: dev(), p_name: name(), p_day: day(), p_goals: goals, p_fame: fame, p_win: r == 'win', p_title: title, p_p: 101 + ki }).catch(function () {});
+      // Solar System kind boards: the run also goes to its own table (gf_kind), which keeps each player's best run per kind per day
+      if (kd && !DEV) fetch(LB_URL + '/rest/v1/rpc/gf_submit_kind', { method: 'POST', headers: { 'apikey': LB_KEY, 'Authorization': 'Bearer ' + LB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_dev: dev(), p_name: name(), p_day: day(), p_kind: kd, p_goals: goals, p_fame: fame, p_win: r == 'win', p_title: title }) }).catch(function () {});
     } catch (e) {}
   }
   // the game calls postScore(r) when a run ends; take it over, and also hook finish() in case that call ever goes away

@@ -103,7 +103,8 @@ async function load(){
   document.getElementById('sub').textContent=(TAB=='today'?'Best runs today ('+today()+')':'Best runs of all time')+' · '+(PL?'Prestige X':'Normal (every Prestige level)')+(KIND?' · '+KN[KIND].replace(/^\S+ /,'')+' Solar Systems':'');
   ptabs();
   try{
-    var q=LB_URL+'/rest/v1/'+TBL+'?select=name,day,goals,fame,win,title,p&order=fame.desc&limit=500'+(TAB=='today'?'&day=eq.'+today():'')+(KIND&&TAB=='all'?'&p=eq.'+(101+'grbpchqvi'.indexOf(KIND)):PL?'&p=eq.'+PL:'&p=lte.'+PMAX);
+    var q=KIND&&TAB=='all'?LB_URL+'/rest/v1/gf_kind?select=name,day,goals,fame,win,title&order=fame.desc&limit=500&kind=eq.'+KIND   // kind boards have their own table
+      :LB_URL+'/rest/v1/'+TBL+'?select=name,day,goals,fame,win,title,p&order=fame.desc&limit=500'+(TAB=='today'?'&day=eq.'+today():'')+(PL?'&p=eq.'+PL:'&p=lte.'+PMAX);
     var r=await fetch(q,{cache:'no-store',headers:{apikey:LB_KEY,Authorization:'Bearer '+LB_KEY}});
     if(!r.ok&&r.status==400){ // database not updated for prestige boards yet
       r=await fetch(q.replace('title,p&','title&').replace(/&p=(eq|lte)\.\d+/,''),{cache:'no-store',headers:{apikey:LB_KEY,Authorization:'Bearer '+LB_KEY}});}
