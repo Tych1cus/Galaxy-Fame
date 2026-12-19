@@ -98,7 +98,7 @@
       send(body).then(function (res) { if (!res.ok && !DEV) { delete body.p_p; return send(body); } }).catch(function () {});   // Devious scores never fall back to the standard board
       // Solar System kind boards: the run also goes to its own table (gf_kind), which keeps each player's best run per kind per day
       if (kd && !DEV) fetch(LB_URL + '/rest/v1/rpc/gf_submit_kind', { method: 'POST', headers: { 'apikey': LB_KEY, 'Authorization': 'Bearer ' + LB_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_dev: dev(), p_name: name(), p_day: day(), p_kind: kd, p_goals: goals, p_fame: fame, p_win: r == 'win', p_title: title }) }).catch(function () {});
+        body: JSON.stringify({ p_dev: dev(), p_name: name(), p_day: day(), p_kind: kd, p_goals: goals, p_fame: fame, p_win: r == 'win', p_title: title, p_p: pl }) }).catch(function () {});
     } catch (e) {}
   }
   // the game calls postScore(r) when a run ends; take it over, and also hook finish() in case that call ever goes away
