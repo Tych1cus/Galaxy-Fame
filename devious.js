@@ -864,20 +864,22 @@
   function cSum(n) { var t = 0; for (var q = 0; q < Math.min(n, CROUNDS); q++) t += COUNCIL[q]; return t; }
   // the run is 15 rounds long only while the Council chapter is being played
   function cSync() { try { var on = councilRun(), L = on ? CROUNDS : 10; if (RENT.length == L) return; RENT.length = 10; if (on) RENT.push(3400, 3900, 4400, 4900, 5400); } catch (e) {} }
-  // the goal check runs right after the 5th spin (G.n == PER): it always passes, so every round moves on
-  if (typeof window.RT == 'function') { var rtC = window.RT; window.RT = function (t) { cSync(); if (councilRun()) return G.n >= PER ? 0 : COUNCIL[Math.min(t, CROUNDS - 1)]; return rtC.apply(this, arguments); }; }
+  // the goal check runs right after the 5th spin (G.n == PER): it always passes (even below 0 ⭐ from Space Debris), so every round moves on
+  if (typeof window.RT == 'function') { var rtC = window.RT; window.RT = function (t) { cSync(); if (councilRun()) return G.n >= PER ? -1e9 : COUNCIL[Math.min(t, CROUNDS - 1)]; return rtC.apply(this, arguments); }; }
   // at the end of each round the Council banks its score and may have something to say
-  function cTick() { if (!councilRun() || G.cDone === G.t) return; G.cDone = G.t; var ln = CLINE[G.t]; if (ln) G.cLine = ln[G.tot > cSum(G.t) ? 1 : 0]; }
+  function cTick() { if (!councilRun() || G.cDone === G.t) return; G.cDone = G.t; var m = 0; for (var k in CLINE) if (+k <= G.t && +k > m) m = +k; if (m) G.cLine = CLINE[m][cYou() > cSum(G.t) ? 1 : 0]; }
   if (typeof window.openShop == 'function') { var osC = window.openShop; window.openShop = function () { cTick(); return osC.apply(this, arguments); }; }
   // the big burst at the end of a round says ROUND N DONE, not FAME GOAL REACHED
   if (typeof window.boom == 'function') { var bmC = window.boom; window.boom = function () { var o = bmC.apply(this, arguments); try { if (councilRun()) { var bs = document.querySelectorAll('.boom b'); if (bs.length) bs[bs.length - 1].textContent = 'ROUND ' + G.t + ' DONE'; } } catch (e) {} return o; }; }
   function cN(x) { return Math.round(x).toLocaleString('en-US'); }
-  function cGap() { var d = Math.round(G.tot + (G.tmp || 0)) - cSum(G.t); return d; }
+  // your score at the end of the last round (this round's ⭐ only counts once the round is over, like the Council's)
+  function cYou() { return Math.round((G.tot || 0) - (G.fame || 0)); }
+  function cGap() { return cYou() - cSum(G.t); }
   wrapHtml('gameHtml', function (h) { if (!councilRun()) return h;
-    var you = Math.round(G.tot + (G.tmp || 0)), co = cSum(G.t), d = you - co, rd = Math.min(G.t + 1, CROUNDS);
+    var you = cYou(), co = cSum(G.t), d = you - co, rd = Math.min(G.t + 1, CROUNDS);
     h = h.replace(/<span>Fame toward goal \d+<\/span>/, '<span>Round ' + rd + ' of ' + CROUNDS + ' · vs Council</span>');
-    h = h.replace(/Fame goal reached!<small>\d+ ⭐ needed · /, 'Round ' + G.t + ' done<small>You ' + cN(you) + ' ⭐ · Council ' + cN(co) + ' ⭐ · ');
-    var box = '<div class="box" style="border:1px solid var(--gd)"><h3>🏛️ The Council</h3>' +
+    h = h.replace(/Fame goal reached!<small>-?\d+ ⭐ needed · /, 'Round ' + G.t + ' done<small>You ' + cN(you) + ' ⭐ · Council ' + cN(co) + ' ⭐ · ');
+    var box = '<div class="box" style="border:1px solid var(--gd)"><h3>🏛️ The Council' + (G.t ? ' · after round ' + Math.min(G.t, CROUNDS) : '') + '</h3>' +
       '<div class="cs"><span>You</span><b>' + cN(you) + ' ⭐</b></div><div class="cs"><span>Council</span><b>' + cN(co) + ' ⭐</b></div>' +
       '<div style="margin-top:6px;font-weight:700;color:' + (d > 0 ? '#5dff8a' : d < 0 ? '#ff6a6a' : 'var(--mu)') + '">' + (d > 0 ? 'Ahead by ' + cN(d) + ' ⭐' : d < 0 ? 'Behind by ' + cN(-d) + ' ⭐' : 'Level') + '</div>' +
       (G.cLine ? '<div style="margin-top:6px;font-style:italic;color:var(--mu)">"' + G.cLine + '"</div>' : '') + '</div>';
